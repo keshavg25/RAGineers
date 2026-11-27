@@ -1,0 +1,71 @@
+# =============================================================================
+# RAG Quality-Efficiency Frontier — .gitignore
+# =============================================================================
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+
+# --- Virtual environments ---
+venv/
+.venv/
+env/
+ENV/
+
+# --- IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# --- Environment & Secrets ---
+.env
+*.pem
+*.key
+
+# --- Data (download separately, do not commit) ---
+data/raw/
+data/processed/
+data/evaluation/
+
+# --- Model weights & Indexes (too large for git) ---
+indexes/
+*.index
+*.faiss
+models/
+
+# --- Experiment results (reproduce, do not commit large DBs) ---
+experiments/results/*.db
+experiments/results/*.csv
+experiments/results/*.json
+
+# --- Logs ---
+logs/
+*.log
+
+# --- Reports (generated) ---
+reports/figures/
+reports/tables/
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Docker ---
+*.tar
+*.tar.gz
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+
+# --- Coverage ---
+.coverage
+htmlcov/

@@ -1,0 +1,148 @@
+# =============================================================================
+# Experiment Matrix Configuration
+# =============================================================================
+# Defines all experiment configurations for the six experiments (A–F).
+# Each experiment varies one parameter while holding all others at baseline.
+#
+# Config IDs follow the pattern: {experiment_letter}{number}
+# e.g., A1 = Experiment A, configuration 1 (chunk_size=128)
+# =============================================================================
+
+# Experiment A: Chunk Size Comparison
+# Hypothesis H1: Smaller chunks improve precision but degrade context.
+experiment_a:
+  name: "Chunk Size Comparison"
+  variable: "chunk_size"
+  group: "A"
+  configs:
+    - id: "A1"
+      name: "chunk_128"
+      chunk_size: 128
+      chunk_overlap: 25
+    - id: "A2"
+      name: "chunk_256"
+      chunk_size: 256
+      chunk_overlap: 50
+      is_baseline: true
+    - id: "A3"
+      name: "chunk_512"
+      chunk_size: 512
+      chunk_overlap: 100
+    - id: "A4"
+      name: "chunk_1024"
+      chunk_size: 1024
+      chunk_overlap: 200
+
+# Experiment B: Embedding Model Comparison
+# Hypothesis H2: Larger models improve recall with diminishing returns.
+experiment_b:
+  name: "Embedding Model Comparison"
+  variable: "embedding_model"
+  group: "B"
+  configs:
+    - id: "B1"
+      name: "minilm"
+      embedding_model: "all-MiniLM-L6-v2"
+    - id: "B2"
+      name: "bge_base"
+      embedding_model: "BAAI/bge-base-en-v1.5"
+      is_baseline: true
+    - id: "B3"
+      name: "e5_large"
+      embedding_model: "intfloat/e5-large-v2"
+
+# Experiment C: Top-K Comparison
+# Hypothesis H3: Increasing K beyond ~5-10 yields diminishing returns.
+experiment_c:
+  name: "Top-K Retrieval Depth"
+  variable: "top_k"
+  group: "C"
+  configs:
+    - id: "C1"
+      name: "top_1"
+      top_k: 1
+    - id: "C2"
+      name: "top_3"
+      top_k: 3
+    - id: "C3"
+      name: "top_5"
+      top_k: 5
+      is_baseline: true
+    - id: "C4"
+      name: "top_10"
+      top_k: 10
+    - id: "C5"
+      name: "top_20"
+      top_k: 20
+
+# Experiment D: Vector Representation & Memory
+# Hypothesis H4: int8 reduces memory ~4x with ≤5% recall loss.
+experiment_d:
+  name: "Vector Precision & Dimensionality"
+  variable: "vector_precision_and_dimension"
+  group: "D"
+  configs:
+    - id: "D1"
+      name: "f32_768d"
+      vector_precision: "float32"
+      dimension: null    # native 768
+      is_baseline: true
+    - id: "D2"
+      name: "f16_768d"
+      vector_precision: "float16"
+      dimension: null
+    - id: "D3"
+      name: "int8_768d"
+      vector_precision: "int8"
+      dimension: null
+    - id: "D4"
+      name: "f32_384d_pca"
+      vector_precision: "float32"
+      dimension: 384     # PCA from 768
+    - id: "D5"
+      name: "f32_256d_pca"
+      vector_precision: "float32"
+      dimension: 256     # PCA from 768
+
+# Experiment E: Vector Index Type
+# Hypothesis H5: HNSW gives near-exact recall with sub-linear search time.
+experiment_e:
+  name: "FAISS Index Type Comparison"
+  variable: "index_type"
+  group: "E"
+  configs:
+    - id: "E1"
+      name: "flat_exact"
+      index_type: "Flat"
+      is_baseline: true
+    - id: "E2"
+      name: "hnsw"
+      index_type: "HNSW32"
+    - id: "E3"
+      name: "ivf_flat"
+      index_type: "IVF256,Flat"
+    - id: "E4"
+      name: "ivf_sq8"
+      index_type: "IVF256,SQ8"
+
+# Experiment F: System Scalability (Stretch Goal)
+# Tests how performance degrades with increasing corpus size.
+experiment_f:
+  name: "Corpus Scalability"
+  variable: "corpus_size"
+  group: "F"
+  stretch_goal: true
+  configs:
+    - id: "F1"
+      name: "5k_docs"
+      corpus_multiplier: 1     # 5,183 original docs
+      is_baseline: true
+    - id: "F2"
+      name: "10k_docs"
+      corpus_multiplier: 2
+    - id: "F3"
+      name: "25k_docs"
+      corpus_multiplier: 5
+    - id: "F4"
+      name: "50k_docs"
+      corpus_multiplier: 10

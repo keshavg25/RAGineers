@@ -1,0 +1,42 @@
+# =============================================================================
+# System Configuration
+# =============================================================================
+# Paths, hardware preferences, and service URLs.
+# Values here can be overridden by environment variables (prefix: RAG_).
+# =============================================================================
+
+system:
+  # --- Paths (relative to project root) ---
+  data_dir: "data"
+  index_dir: "indexes"
+  results_dir: "experiments/results"
+  configs_dir: "experiments/configurations"
+  reports_dir: "reports"
+  db_path: "experiments/results/experiments.db"
+
+  # --- Logging ---
+  log_level: "INFO"
+  log_file: "logs/experiment.log"
+
+  # --- Hardware ---
+  use_gpu: true
+  gpu_device: 0
+
+  # --- Ollama ---
+  ollama:
+    base_url: "http://localhost:11434/v1"
+    model: "llama3.1:8b"
+
+  # --- Sheshnag ---
+  sheshnag:
+    base_url: "https://sheshnag.dau.ac.in/v1"
+    # API key should be in .env, not here
+    # api_key: gk-...
+
+  # --- Hardware documentation (actual dev machine) ---
+  hardware_reference:
+    cpu: "Intel Core i9-14900K (24 cores, 3.2 GHz)"
+    ram_gb: 64
+    gpu: "NVIDIA GeForce RTX 5080 (16 GB VRAM)"
+    storage: "Samsung 990 PRO 2 TB NVMe SSD"
+    os: "Windows 11 64-bit"

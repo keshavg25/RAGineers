@@ -1,0 +1,49 @@
+# =============================================================================
+# Baseline Configuration
+# =============================================================================
+# Default values for all experiment variables. When an experiment varies
+# one parameter, all other parameters are held at these baseline values.
+# This ensures controlled, fair comparisons.
+# =============================================================================
+
+baseline:
+  chunking:
+    chunk_size: 256          # tokens
+    chunk_overlap: 50        # tokens (~20% overlap)
+    tokenizer: "cl100k_base"
+
+  embedding:
+    model_name: "BAAI/bge-base-en-v1.5"
+    dimension: null          # null = use native (768)
+    batch_size: 64
+    normalize: true
+    device: "auto"
+
+  retrieval:
+    index_type: "Flat"
+    vector_precision: "float32"
+    top_k: 5
+    nprobe: 16               # IVF only
+    hnsw_ef_search: 64       # HNSW only
+    hnsw_ef_construction: 200
+
+  llm:
+    backend: "ollama"
+    model: "llama3.1:8b"
+    temperature: 0.0
+    max_tokens: 512
+    seed: 42
+    base_url: "http://localhost:11434/v1"
+
+  experiment:
+    num_queries: null         # null = all available
+    num_runs: 3               # repetitions for latency stability
+    warmup_runs: 1
+    random_seed: 42
+
+  dataset:
+    name: "scifact"
+    split: "test"
+    corpus_path: "data/raw/scifact/corpus.jsonl"
+    queries_path: "data/raw/scifact/queries.jsonl"
+    qrels_path: "data/raw/scifact/qrels/test.tsv"
