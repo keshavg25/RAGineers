@@ -18,15 +18,14 @@
 > *Central Research Question*  
 > How do chunking strategies, embedding models, vector representations, Top-K retrieval depth, and FAISS indexing strategies jointly affect retrieval quality, answer quality, latency, memory consumption, and computational efficiency in a RAG system — and where does additional retrieval quality stop being worth its systems cost?
 
-### Presentation Navigation
+### Readme Navigation
 
 1. [Context & Problem Statement](#1-context--problem-statement)
 2. [Experimental Setup & Rigour](#2-experimental-setup--rigour)
 3. [Key Findings, Trade-Off Curves & Where Things Break](#3-key-findings-trade-off-curves--where-things-break)
 4. [Live Demo: One-Command Main Result Regeneration](#4-live-demo-one-command-main-result-regeneration)
 5. [Practical Recommendations & Honest Limitations](#5-practical-recommendations--honest-limitations)
-6. [Conceptual Understanding & Viva Q&A](#6-conceptual-understanding--viva-qa)
-7. [Quick Start, Architecture & Team Division](#7-quick-start-architecture--team-division)
+6. [Quick Start, Architecture & Team Division](#7-quick-start-architecture--team-division)
 
 ---
 
@@ -290,59 +289,8 @@ python -m streamlit run dashboard/app.py
 
 ---
 
-## 6. Conceptual Understanding & Viva Q&A
 
-Key questions for individual conceptual defense:
-
-<details>
-<summary><strong>1. Why did chunk_512 (A3) beat chunk_128 (A1) on both quality AND speed, contradicting H1?</strong></summary>
-
-SciFact documents are short PubMed abstracts (~200–350 tokens). At 128 tokens, abstracts split into 17,459 fragments: claims are separated from supporting evidence, and IndexFlatL2 must scan 3.1× more vectors (6.91 ms vs 5.01 ms). At 512 tokens, almost every abstract stays whole (5,580 chunks for 5,183 docs), maximizing semantic coherence and shrinking the index. *What would change this?* On long multi-page PDFs (10–50 pages), 1024-token chunks would mix unrelated sections and hurt precision, making 256–512 clearly superior to 1024.
-
-</details>
-
-<details>
-<summary><strong>2. Why did int8 (D3) become 3.2× SLOWER than float32 (D1) despite being 4× smaller?</strong></summary>
-
-IndexFlatL2 scans contiguous float32 vectors using CPU AVX2 SIMD instructions. IndexScalarQuantizer(QT_8bit) stores 1-byte quantized codes to save 4× memory (6.8 MB), *but dequantizes every candidate vector back to float32 in software during distance computation*. On a small 9,304-vector index that already fits in L3 cache, dequantization compute dominates memory bandwidth. Pairing SQ8 with IVF256 (E4) skips ~83% of vectors via Voronoi clustering, restoring speed (5.32 ms) while keeping 3.8× compression.
-
-</details>
-
-<details>
-<summary><strong>3. Why is retrieval latency flat across K=1..20 (C1–C5), and where does the real cost of K=20 hit?</strong></summary>
-
-In FAISS, finding the top K=1 vs. K=20 distances in a 9,304-vector scan performs the same vector dot-products and only changes a tiny priority heap (5.70 ms → 5.78 ms). *Where it breaks:* Passing K=20 chunks to an LLM feeds ~4× more prompt tokens—with Precision@20 = 0.0503 (95% noise!)—driving quadratic attention prefill latency and risking "lost-in-the-middle" hallucinations.
-
-</details>
-
-<details>
-<summary><strong>4. Why did BGE-Base outperform E5-Large on SciFact, and why do their prefixes differ?</strong></summary>
-
-BAAI/bge-base-en-v1.5 (109M, 768d) was instruction-tuned with "Represent this sentence: " on the query side specifically for asymmetric retrieval, whereas intfloat/e5-large-v2 (335M, 1024d) uses "query: " and "passage: " prefixes. Model architecture/training mixture matters more than raw parameter count on specialized biomedical claims—plus 1024d adds 33% more index size and 10× slower embedding (238 s vs 24 s).
-
-</details>
-
-<details>
-<summary><strong>5. How do Flat, HNSW32, and IVF256 differ algorithmically, and when would Flat fail?</strong></summary>
-
-- Flat: Exhaustive $O(N \cdot D)$ scan — 100% recall, 5.7 ms at 9K chunks, fails SLA at >500K–1M chunks.
-- HNSW32: Multi-layer navigable small-world graph ($O(\log N)$ hops) — 4.67 ms with 99.5% recall retention, but stores graph edges (29.7 MB) and takes 37× longer to build (191 ms).
-- IVF256: $k$-means Voronoi partitioning (nlist = min(256, sqrt(N)) = 96 cells here, probing nprobe = 16) — fastest at 4.54 ms (IVF,Flat), with minor boundary recall loss (0.7393).
-
-</details>
-
-<details>
-<summary><strong>6. What would change our experimental results?</strong></summary>
-
-1. *Corpus Scale (10K → 1M+ chunks):* Flat latency would grow linearly to hundreds of milliseconds while HNSW and IVF would stay in single-digit ms.
-2. *GPU FAISS Index (faiss-gpu):* GPU parallel matrix scans or specialized int8 tensor cores would change the D3 CPU dequantization bottleneck.
-3. *Including End-to-End LLM Generation:* Retrieval latency (3–18 ms) is <1% of typical LLM generation (500–3,000 ms), shifting the Top-K and chunk_size trade-offs sharply toward concise, high-precision context (K=3–5).
-
-</details>
-
----
-
-## 7. Quick Start, Architecture & Team Division
+## 6. Quick Start, Architecture & Team Division
 
 ### Setup & Verification
 
@@ -376,7 +324,7 @@ uvicorn backend.main:app --reload --port 8000     # FastAPI REST API (port 8000)
 | [backend/main.py](backend/main.py) | FastAPI REST endpoints (/health, /experiments/*, /rag/*) |
 | [dashboard/](dashboard/) | 7-page Streamlit app (Overview, RAG Playground, Config, Comparison, Pareto, Results, Methodology) |
 | [reports/](reports/) | [final_report.md](reports/final_report.md), [figures/](reports/figures/), [tables/](reports/tables/) |
-| [docs/](docs/) | [architecture.md](docs/architecture.md), [methodology.md](docs/methodology.md), [setup.md](docs/setup.md), [demo_script.md](docs/demo_script.md), [viva_questions.md](docs/viva_questions.md) |
+| [docs/](docs/) | [architecture.md](docs/architecture.md), [methodology.md](docs/methodology.md), [setup.md](docs/setup.md) |
 | [tests/](tests/) | 12 pytest modules covering ingestion, chunking, FAISS, IR metrics, judge, benchmarking, runner, Pareto, Sheshnag, FastAPI, and dashboard smoke checks |
 
 ### Four-Member Team Division
