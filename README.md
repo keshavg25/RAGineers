@@ -263,15 +263,17 @@ From [reports/tables/exp_c_diminishing_returns.csv](reports/tables/exp_c_diminis
 
 Run all 21 core experiments (Groups A–E on 300 SciFact queries), export SQLite → CSV/JSON, and regenerate every figure and Pareto table in [reports/](reports/):
 
-bash
+```bash
 python scripts/run_experiments.py --all --no-resume && python scripts/collect_results.py && python scripts/generate_report.py
+```
 
+> *(On Windows PowerShell 5.1, replace `&&` with `;`.)*
 
-(On Windows PowerShell 5.1, replace && with ;.)
+---
 
 ### Quick 30-Second Viva / Classroom Commands
 
-bash
+```bash
 # 1. Verify IR metrics against the 5-query hand-calculated toy example
 python scripts/validate_metrics.py
 
@@ -280,7 +282,7 @@ python scripts/run_experiments.py --config A3 --pilot --no-resume
 
 # 3. Launch the 7-page interactive Streamlit dashboard (Playground + Pareto Explorer)
 python -m streamlit run dashboard/app.py
-
+```
 
 ---
 
@@ -313,7 +315,7 @@ python -m streamlit run dashboard/app.py
 
 ### Setup & Verification
 
-bash
+```bash
 git clone https://github.com/keshavg29/mlse-project.git
 cd mlse-project
 python -m venv venv
@@ -324,13 +326,14 @@ copy .env.example .env            # Optional: configure Ollama / Sheshnag
 python scripts/prepare_dataset.py # Downloads SciFact (BEIR mirror + HF fallback)
 python scripts/validate_metrics.py
 python -m pytest tests/ -v        # Run all 12 automated test modules
-
+```
 
 ### Services (Dashboard & API)
 
-bash
+```bash
 python -m streamlit run dashboard/app.py          # 7-page interactive UI (port 8501)
 uvicorn backend.main:app --reload --port 8000     # FastAPI REST API (port 8000)
+```
 
 
 ### Repository Structure & Documentation
