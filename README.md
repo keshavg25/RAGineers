@@ -42,22 +42,41 @@ Rather than guessing defaults, this project builds a *controlled benchmarking pl
 
 ### System Architecture
 
-text
-                         LOCAL PIPELINE & SYSTEMS PROFILER
-  ┌────────────────────────────────────────────────────────────────────────────┐
-  │ Corpus (SciFact) ─► Preprocessing ─► Token Chunking (tiktoken cl100k_base) │
-  │                          │                                                 │
-  │                          ▼                                                 │
-  │                    Dense Embeddings (GPU/CPU) ─► FAISS Index (.faiss)      │
-  │                          │                              ▲                  │
-  │ User Query ─► Query Embedding ─► Similarity Search (Top-K)                 │
-  │                    │                                                       │
-  │                    ├─► IR Evaluation (Recall@K, Precision@K, MRR, nDCG@K)  │
-  │                    ├─► Systems Profiler (Median/P50/P95 ms, QPS, RAM/VRAM) │
-  │                    └─► Prompt Construction ─► LLM (Ollama / Sheshnag)      │
-  │                                                      │                     │
-  │ SQLite ResultStore (experiments.db) ◄────────────────┴─► LLMJudge (1–5)    │
-  └────────────────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TD
+    subgraph PIPELINE["LOCAL PIPELINE & SYSTEMS PROFILER"]
+
+        A["Corpus (SciFact)"]
+        B["Preprocessing"]
+        C["Token Chunking<br/>(tiktoken cl100k_base)"]
+        D["Dense Embeddings<br/>(GPU / CPU)"]
+        E[("FAISS Index<br/>(.faiss)")]
+
+        A --> B --> C --> D --> E
+
+        F["User Query"]
+        G["Query Embedding"]
+        H["Similarity Search<br/>(Top-K)"]
+
+        F --> G --> H
+        E --> H
+
+        H --> I["IR Evaluation<br/>(Recall@K, Precision@K,<br/>MRR, nDCG@K)"]
+
+        H --> J["Systems Profiler<br/>(Median / P50 / P95 ms,<br/>QPS, RAM / VRAM)"]
+
+        H --> K["Prompt Construction"]
+
+        K --> L["LLM<br/>(Ollama / Sheshnag)"]
+
+        L --> M["LLM Judge<br/>(Score: 1–5)"]
+
+        I --> N[("SQLite ResultStore<br/>(experiments.db)")]
+        J --> N
+        M --> N
+
+    end
+```
 
 
 - *Local Execution ([src/](src/)):* Document ingestion, preprocessing, token chunking, embedding generation, FAISS indexing/search, latency/memory/QPS profiling, FastAPI ([backend/main.py](backend/main.py)), and the 7-page Streamlit dashboard ([dashboard/app.py](dashboard/app.py)).
