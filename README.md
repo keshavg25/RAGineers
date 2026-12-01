@@ -271,7 +271,7 @@ python scripts/run_experiments.py --all --no-resume && python scripts/collect_re
 
 ---
 
-### Quick 30-Second Viva / Classroom Commands
+### Quick Classroom Commands
 
 ```bash
 # 1. Verify IR metrics against the 5-query hand-calculated toy example
