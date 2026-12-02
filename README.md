@@ -349,11 +349,3 @@ uvicorn backend.main:app --reload --port 8000     # FastAPI REST API (port 8000)
 | [docs/](docs/) | [architecture.md](docs/architecture.md), [methodology.md](docs/methodology.md), [setup.md](docs/setup.md) |
 | [tests/](tests/) | 12 pytest modules covering ingestion, chunking, FAISS, IR metrics, judge, benchmarking, runner, Pareto, Sheshnag, FastAPI, and dashboard smoke checks |
 
-### Four-Member Team Division
-
-| Member | Role | Core Modules & Viva Ownership |
-|---|---|---|
-| *Member 1* | Dataset & Evaluation Engineer | SciFact loading/preprocessing (src/ingestion/, src/preprocessing/), IR metrics & CI verification (src/evaluation/, scripts/validate_metrics.py), LLMJudge & human validation protocol |
-| *Member 2* | Retrieval & Embedding Engineer | Token chunking (src/chunking/), MiniLM/BGE/E5 embeddings & PCA (src/embeddings/), FAISS indices & quantization (src/retrieval/) |
-| *Member 3* | RAG & Backend Engineer | End-to-end RAG pipeline & prompts (src/rag/), Ollama client, FastAPI service (backend/main.py), 7-page Streamlit dashboard (dashboard/) |
-| *Member 4* | Systems & Research Engineer | Experiment matrix & resumable orchestration (src/experiments/), latency/memory/QPS profiling (src/benchmarking/), Sheshnag integration (src/sheshnag/), Pareto frontier & report generation (src/analysis/, reports/) |
