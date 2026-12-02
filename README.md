@@ -25,7 +25,7 @@
 3. [Key Findings, Trade-Off Curves & Where Things Break](#3-key-findings-trade-off-curves--where-things-break)
 4. [Live Demo: One-Command Main Result Regeneration](#4-live-demo-one-command-main-result-regeneration)
 5. [Practical Recommendations & Honest Limitations](#5-practical-recommendations--honest-limitations)
-6. [Quick Start, Architecture (#7-quick-start-architecture)
+6. [Quick Start, Architecture](#7-quick-start-architecture)
 
 ---
 
