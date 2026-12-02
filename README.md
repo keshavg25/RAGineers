@@ -25,7 +25,7 @@
 3. [Key Findings, Trade-Off Curves & Where Things Break](#3-key-findings-trade-off-curves--where-things-break)
 4. [Live Demo: One-Command Main Result Regeneration](#4-live-demo-one-command-main-result-regeneration)
 5. [Practical Recommendations & Honest Limitations](#5-practical-recommendations--honest-limitations)
-6. [Quick Start, Architecture & Team Division](#7-quick-start-architecture--team-division)
+6. [Quick Start, Architecture (#7-quick-start-architecture)
 
 ---
 
@@ -121,9 +121,8 @@ Defined in [configs/experiments.yaml](configs/experiments.yaml) — *25 total co
 | *C* | Top-K Depth | C1: 1, C2: 3, *C3: 5, C4: 10, C5: 20 | **H3:* Gains plateau past K=5–10 while downstream cost grows |
 | *D* | Precision & PCA Dim | *D1: float32 768d, D2: float16 768d, D3: int8 (SQ8) 768d, D4: PCA 384d, D5: PCA 256d | **H4:* int8 cuts memory ~4× with ≤5% recall loss |
 | *E* | FAISS Index Type | *E1: Flat, E2: HNSW32 (efSearch=64), E3: IVF256,Flat (nprobe=16), E4: IVF256,SQ8 | **H5:* HNSW delivers near-exact recall with sub-linear search time |
-| *F* | Corpus Scale (stretch) | *F1: 1× (5,183), F2: 2× (10.4K), F3: 5× (25.9K), F4: 10× (51.8K) | Latency & memory scaling under corpus growth *(not yet executed) |
 
-> *Note:* Bold IDs (A2, B2, C3, D1, E1, F1) all represent the *identical baseline configuration*, providing cross-group sanity verification across runs (Recall@5 = 0.7583, nDCG@5 = 0.6866 across every single baseline copy).
+> *Note:* Bold IDs (A2, B2, C3, D1, E1,) all represent the *identical baseline configuration*, providing cross-group sanity verification across runs (Recall@5 = 0.7583, nDCG@5 = 0.6866 across every single baseline copy).
 
 ### D. How We Measured & Validated Metrics
 
