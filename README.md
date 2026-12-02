@@ -311,7 +311,7 @@ python -m streamlit run dashboard/app.py
 ---
 
 
-## 6. Quick Start, Architecture & Team Division
+## 6. Quick Start and Architecture
 
 ### Setup & Verification
 
